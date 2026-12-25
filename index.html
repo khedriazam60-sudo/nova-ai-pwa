@@ -7,7 +7,42 @@
 <body><div class="shell">
 <header class="topbar"><a class="brand" href="./"><span class="brand-mark">✦</span><span><b>NOVA</b><small>AI IMAGE STUDIO</small></span></a><button id="installBtn" class="install-btn" hidden>نصب روی گوشی</button></header>
 <main><section class="hero"><div class="eyebrow"><span class="pulse"></span> استودیوی تصویرسازی شخصی</div><h1>ایده‌ات را به <em>تصویر</em> تبدیل کن.</h1><p>توصیفت را بنویس، سبک را انتخاب کن و تصویرت را بساز.</p></section>
-<section class="face-tools"><div class="section-title"><div><span class="eyebrow">FACE LAB</span><h2>آزمایشگاه چهره</h2></div><span class="video-note">ویرایش و تعویض چهره</span></div><p class="engine-intro">ابزار مناسب را انتخاب کن. سرویس در صفحه جداگانه باز می‌شود؛ عکس را همان‌جا بارگذاری کن. فقط تصاویر مجاز را ارسال کن و تعویض چهره را با رضایت فرد انجام بده.</p><div class="face-grid"><a class="face-card face-edit" href="https://huggingface.co/spaces/akhaliq/Pro-Realism-Edit-Studio" target="_blank" rel="noopener"><span class="face-icon">✧</span><span class="engine-kind">FACE EDITING</span><b>ویرایش و اصلاح چهره</b><small>اصلاح جزئیات پرتره، نور، بافت پوست و ظاهر طبیعی با تصویر مرجع</small><span class="face-cta">ورود به ویرایشگر ↗</span></a><a class="face-card face-edit" href="https://huggingface.co/spaces/MiniMaxAI/minimax-h3-image" target="_blank" rel="noopener"><span class="face-icon">◈</span><span class="engine-kind">MULTI-IMAGE EDIT</span><b>ویرایش چهره با مرجع</b><small>استفاده از تصویر مرجع برای تغییرات و حفظ ویژگی‌های موردنظر</small><span class="face-cta">بازکردن ابزار ↗</span></a><a class="face-card face-swap" href="https://huggingface.co/spaces/hugging-apps/bfs-best-face-swap" target="_blank" rel="noopener"><span class="face-icon">⟳</span><span class="engine-kind">FACE SWAP</span><b>تعویض چهره</b><small>جایگزینی چهره در تصویر با ابزار تخصصی تعویض چهره</small><span class="face-cta">شروع تعویض چهره ↗</span></a><a class="face-card face-swap" href="https://huggingface.co/spaces/akhaliq/bfs-best-face-swap-workflow" target="_blank" rel="noopener"><span class="face-icon">⌘</span><span class="engine-kind">ADVANCED WORKFLOW</span><b>تعویض چهره پیشرفته</b><small>گردش‌کار تصویری برای کنترل بیشتر روی مراحل و خروجی</small><span class="face-cta">بازکردن استودیو ↗</span></a></div><p class="engine-footnote">این‌ها لانچر سرویس‌های اصلی‌اند، نه API داخلی NOVA؛ ممکن است صف انتظار یا محدودیت رایگان داشته باشند.</p></section><section class="workspace"><div class="panel controls">
+<section class="tools-hub">
+<div class="section-title"><div><span class="eyebrow">NOVA WORKSPACE</span><h2>همه ابزارها در یک پنل</h2></div><span class="video-note">محیط یکپارچه</span></div>
+<p class="engine-intro">از این قسمت بین ابزارها جابه‌جا شو. همه فرم‌ها و پیش‌نمایش‌ها داخل NOVA می‌مانند.</p>
+<div class="tool-nav">
+<button class="tool-nav-btn active" data-target="imageStudio">🎨 تولید تصویر</button>
+<button class="tool-nav-btn" data-target="editStudio">✧ ویرایش تصویر و چهره</button>
+<button class="tool-nav-btn" data-target="swapStudio">⟳ تعویض چهره</button>
+<button class="tool-nav-btn" data-target="videoStudio">▶ تولید ویدئو</button>
+<button class="tool-nav-btn" data-target="galleryStudio">▦ گالری</button>
+</div>
+</section>
+<section class="panel tool-panel" id="editStudio">
+<div class="section-title"><div><span class="eyebrow">IMAGE & FACE EDITOR</span><h2>ویرایش تصویر و چهره</h2></div><span class="video-note">پنل داخلی</span></div>
+<div class="workspace">
+<div class="panel controls">
+<label class="field-label" for="editImageFile">تصویر اصلی</label><input id="editImageFile" type="file" accept="image/*">
+<label class="field-label" for="editPrompt" style="margin-top:14px">تغییراتی که می‌خواهی</label><textarea id="editPrompt" rows="4" placeholder="مثلاً: نورپردازی را طبیعی‌تر کن، پس‌زمینه را تغییر بده، جزئیات پرتره را حفظ کن..."></textarea>
+<label class="field-label" for="editStrength">میزان تغییر</label><select id="editStrength"><option value="subtle">ملایم</option><option value="balanced" selected>متعادل</option><option value="strong">زیاد</option></select>
+<button id="editRunBtn" class="generate-btn" type="button">✦ اجرای ویرایش</button><p id="editStatus" class="status">پنل آماده است؛ برای پردازش باید موتور ویرایش به API اختصاصی NOVA متصل شود.</p>
+</div>
+<div class="panel preview-panel"><div class="preview-head"><b>پیش‌نمایش تصویر</b><span>تصویر ورودی</span></div><div id="editPreview" class="preview"><div class="empty-art"><span>✧</span><b>تصویر را انتخاب کن</b><small>پیش‌نمایش داخل همین پنل</small></div></div></div>
+</div>
+</section>
+<section class="panel tool-panel" id="swapStudio">
+<div class="section-title"><div><span class="eyebrow">FACE SWAP STUDIO</span><h2>تعویض چهره</h2></div><span class="video-note">پنل داخلی</span></div>
+<div class="workspace">
+<div class="panel controls">
+<label class="field-label" for="swapSourceFile">تصویر چهره مرجع</label><input id="swapSourceFile" type="file" accept="image/*">
+<label class="field-label" for="swapTargetFile" style="margin-top:14px">تصویر مقصد</label><input id="swapTargetFile" type="file" accept="image/*">
+<label class="field-label" for="swapMode" style="margin-top:14px">نوع تعویض</label><select id="swapMode"><option value="natural">طبیعی</option><option value="high">جزئیات بالا</option></select>
+<button id="swapRunBtn" class="generate-btn" type="button">⟳ اجرای تعویض چهره</button><p id="swapStatus" class="status">پنل آماده است؛ موتور تعویض چهره باید به API اختصاصی NOVA متصل شود. فقط با رضایت افراد از تصاویر استفاده کن.</p>
+</div>
+<div class="panel preview-panel"><div class="preview-head"><b>پیش‌نمایش نتیجه</b><span>خروجی</span></div><div id="swapPreview" class="preview"><div class="empty-art"><span>◈</span><b>تصاویر را انتخاب کن</b><small>نتیجه پردازش اینجا نمایش داده می‌شود</small></div></div></div>
+</div>
+</section>
+<section class="workspace" id="imageStudio"><div class="panel controls">
 <label class="field-label" for="prompt">توصیف تصویر</label><textarea id="prompt" rows="5" placeholder="مثلاً: پرتره سینمایی واقع‌گرایانه در خیابان‌های بارانی مادرید، نورپردازی حرفه‌ای..."></textarea>
 <div class="field-grid"><div><label class="field-label" for="style">سبک تصویر</label><select id="style"><option>Photorealistic</option><option>Cinematic</option><option>Fashion editorial</option><option>Fantasy</option><option>Minimalist</option><option>Product photo</option><option>Anime</option></select></div>
 <div><label class="field-label" for="size">ابعاد</label><select id="size"><option value="512">512 × 512</option><option value="640">640 × 640</option><option value="768">768 × 768</option><option value="1024">1024 × 1024</option></select></div></div>
@@ -27,7 +62,7 @@
 </div>
 <p class="engine-footnote">نکته: این بخش یک لانچر یکپارچه است، نه API proxy؛ فایل‌ها و تصاویر با کلیک روی لینک به سرویس مربوط منتقل نمی‌شوند. برای اجرای داخل همین پنل، باید API هر موتور جداگانه و با مجوز مناسب پیکربندی شود.</p>
 </section>
-<section class="video-section">
+<section class="video-section tool-panel" id="videoStudio">
 <div class="section-title"><div><span class="eyebrow">AI VIDEO STUDIO</span><h2>ساخت ویدئو</h2></div><span class="video-note">موتور جداگانه ZeroGPU</span></div>
 <div class="workspace">
 <div class="panel controls">
@@ -38,5 +73,5 @@
 </div>
 <div class="panel preview-panel"><div class="preview-head"><b>پیش‌نمایش ویدئو</b><span id="videoTag">آماده</span></div><div id="videoPreview" class="preview"><div class="empty-art"><span>▶</span><b>ویدئوی تو اینجا ظاهر می‌شود</b><small>تولید ویدئو به موتور GPU نیاز دارد</small></div></div><div class="result-actions"><button id="downloadVideoBtn" class="secondary-btn" disabled>دانلود ویدئو</button></div></div>
 </div></section>
-<section class="gallery-section"><div class="section-title"><div><span class="eyebrow">YOUR COLLECTION</span><h2>گالری من</h2></div><button id="clearGallery" class="text-btn">پاک‌کردن گالری</button></div><div id="gallery" class="gallery"><p class="gallery-empty">تصاویر ذخیره‌شده روی همین دستگاه نمایش داده می‌شوند.</p></div></section></main>
+<section class="gallery-section tool-panel" id="galleryStudio"><div class="section-title"><div><span class="eyebrow">YOUR COLLECTION</span><h2>گالری من</h2></div><button id="clearGallery" class="text-btn">پاک‌کردن گالری</button></div><div id="gallery" class="gallery"><p class="gallery-empty">تصاویر ذخیره‌شده روی همین دستگاه نمایش داده می‌شوند.</p></div></section></main>
 <footer>NOVA AI <span>•</span> فضای شخصی خلق تصویر</footer></div><script src="./app.js"></script></body></html>

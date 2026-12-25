@@ -20,3 +20,28 @@ $('saveBtn').addEventListener('click',async()=>{if(!currentImage)return;try{cons
 $('clearGallery').addEventListener('click',()=>{if(confirm('تمام تصاویر ذخیره‌شده از این دستگاه پاک شوند؟')){localStorage.removeItem('nova_gallery');loadGallery();}});loadGallery();
 $('generateVideoBtn').addEventListener('click',async()=>{const prompt=$('videoPrompt').value.trim(),space=trimSlash($('videoSpaceUrl').value.trim());if(!prompt)return setVideoStatus('ابتدا توضیحات ویدئو را بنویس.',true);if(!space)return setVideoStatus('ابتدا آدرس موتور ویدئو را در تنظیمات وارد کن.',true);$('generateVideoBtn').disabled=true;$('videoTag').textContent='در صف تولید';setVideoStatus('درخواست ارسال شد. تولید ویدئو ممکن است چند دقیقه طول بکشد...');try{const data=await callGradio(space,'generate_video',[prompt,Number($('videoDuration').value),-1]),url=mediaUrl(data[0],space);if(!url)throw Error('فرمت خروجی ویدئو شناخته نشد.');currentVideo=url;$('videoPreview').innerHTML='';const video=document.createElement('video');video.src=url;video.controls=true;video.playsInline=true;$('videoPreview').appendChild(video);$('downloadVideoBtn').disabled=false;$('videoTag').textContent='آماده';setVideoStatus('ویدئو ساخته شد.');}catch(e){$('videoTag').textContent='خطا';setVideoStatus('تولید ویدئو انجام نشد: '+e.message,true);}finally{$('generateVideoBtn').disabled=false;}});
 $('downloadVideoBtn').addEventListener('click',async()=>{if(!currentVideo)return;try{const r=await fetch(currentVideo),b=await r.blob(),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='nova-video-'+Date.now()+'.mp4';a.click();URL.revokeObjectURL(u);}catch{window.open(currentVideo,'_blank');}});
+
+document.querySelectorAll('.tool-nav-btn').forEach(btn=>btn.addEventListener('click',()=>{
+ document.querySelectorAll('.tool-nav-btn').forEach(b=>b.classList.remove('active'));
+ btn.classList.add('active');
+ const target=$(btn.dataset.target); if(target) target.scrollIntoView({behavior:'smooth',block:'start'});
+}));
+function previewLocalFile(inputId,previewId){
+ const input=$(inputId),preview=$(previewId); if(!input||!preview)return;
+ input.addEventListener('change',()=>{
+  const file=input.files&&input.files[0]; if(!file)return;
+  if(!file.type.startsWith('image/'))return;
+  const url=URL.createObjectURL(file); preview.innerHTML='';
+  const img=document.createElement('img');img.src=url;img.alt='Image preview';preview.appendChild(img);
+ });
+}
+previewLocalFile('editImageFile','editPreview');
+previewLocalFile('swapSourceFile','swapPreview');
+$('editRunBtn')?.addEventListener('click',()=>{
+ const f=$('editImageFile').files[0],p=$('editPrompt').value.trim();
+ $('editStatus').textContent=!f?'ابتدا تصویر اصلی را انتخاب کن.':!p?'توضیح تغییرات را بنویس.':'ورودی‌ها آماده‌اند؛ هنوز موتور ویرایش به سرور NOVA متصل نشده و پردازش شروع نشده است.';
+});
+$('swapRunBtn')?.addEventListener('click',()=>{
+ const a=$('swapSourceFile').files[0],b=$('swapTargetFile').files[0];
+ $('swapStatus').textContent=!a||!b?'هر دو تصویر مرجع و مقصد را انتخاب کن.':'تصاویر انتخاب شدند؛ هنوز موتور تعویض چهره به سرور NOVA متصل نشده و پردازش شروع نشده است.';
+});
