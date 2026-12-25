@@ -8,6 +8,9 @@ $('spaceUrl').value=localStorage.getItem('nova_space_url')||'';
 $('videoSpaceUrl').value=localStorage.getItem('nova_video_space_url')||'';
 $('editApiUrl').value=localStorage.getItem('nova_edit_api_url')||'';
 $('swapApiUrl').value=localStorage.getItem('nova_swap_api_url')||'';
+$('editServiceUrl').value=localStorage.getItem('nova_edit_service_url')||'';
+$('swapServiceUrl').value=localStorage.getItem('nova_swap_service_url')||'';
+$('swapApiUrl').value=localStorage.getItem('nova_swap_api_url')||'';
 function setStatus(m,err=false){$('status').textContent=m;$('status').style.color=err?'#fda4af':'';}
 function setVideoStatus(m,err=false){$('videoStatus').textContent=m;$('videoStatus').style.color=err?'#fda4af':'';}
 function parseSSE(t){for(const ev of t.split(/\r?\n\r?\n/)){const l=ev.split(/\r?\n/).find(x=>x.startsWith('data:'));if(!l)continue;try{const p=JSON.parse(l.slice(5).trim());if(Array.isArray(p)&&p.length)return p;}catch{}}return null;}
@@ -18,6 +21,16 @@ $('saveVideoSettings').addEventListener('click',()=>{let v=trimSlash($('videoSpa
 function saveOptionalApi(inputId,key,statusId,label){const v=trimSlash($(inputId).value.trim());if(v&&!v.startsWith('https://')){$(statusId).textContent='آدرس API باید با https:// شروع شود.';return;}localStorage.setItem(key,v);$(statusId).textContent=v?'آدرس '+label+' ذخیره شد. توجه: ذخیره آدرس به‌تنهایی اتصال API را فعال نمی‌کند.':'آدرس موتور پاک شد.';}
 $('saveEditApi').addEventListener('click',()=>saveOptionalApi('editApiUrl','nova_edit_api_url','editStatus','ویرایش'));
 $('saveSwapApi').addEventListener('click',()=>saveOptionalApi('swapApiUrl','nova_swap_api_url','swapStatus','تعویض چهره'));
+function validHttps(inputId,statusId){const v=trimSlash($(inputId).value.trim());if(!v)return null;if(!/^https:\/\//i.test(v)){$(statusId).textContent='لینک باید با https:// شروع شود.';return false;}return v;}
+function saveServiceUrl(inputId,key,statusId,label){const v=validHttps(inputId,statusId);if(v===false)return;localStorage.setItem(key,v||'');$(statusId).textContent=v?'لینک سرویس '+label+' ذخیره شد.':'لینک سرویس پاک شد.';}
+function openServiceUrl(inputId,statusId){const v=validHttps(inputId,statusId);if(v===false)return;if(!v){$(statusId).textContent='ابتدا لینک سرویس را وارد کن.';return;}window.open(v,'_blank','noopener,noreferrer');}
+$('saveEditService').addEventListener('click',()=>saveServiceUrl('editServiceUrl','nova_edit_service_url','editStatus','ویرایش تصویر'));
+$('openEditService').addEventListener('click',()=>openServiceUrl('editServiceUrl','editStatus'));
+$('saveSwapService').addEventListener('click',()=>saveServiceUrl('swapServiceUrl','nova_swap_service_url','swapStatus','تعویض چهره'));
+$('openSwapService').addEventListener('click',()=>openServiceUrl('swapServiceUrl','swapStatus'));
+$('openImageService').addEventListener('click',()=>openServiceUrl('spaceUrl','status'));
+$('openVideoService').addEventListener('click',()=>openServiceUrl('videoSpaceUrl','videoStatus'));
+
 $('generateBtn').addEventListener('click',async()=>{const prompt=$('prompt').value.trim(),space=trimSlash($('spaceUrl').value.trim());if(!prompt)return setStatus('ابتدا توضیحات تصویر را بنویس.',true);if(!space)return setStatus('ابتدا آدرس موتور تصویر را در تنظیمات وارد کن.',true);$('generateBtn').disabled=true;$('resultTag').textContent='در حال ساخت';setStatus('درخواست ارسال شد. ممکن است موتور رایگان در صف انتظار باشد...');try{const n=Number($('size').value),data=await callGradio(space,'generate',[prompt,$('style').value,n,n,2,-1]),url=mediaUrl(data[0],space);if(!url)throw Error('فرمت تصویر برگشتی شناخته نشد.');currentImage=url;$('preview').innerHTML='';const img=document.createElement('img');img.src=url;img.alt=prompt;$('preview').appendChild(img);$('downloadBtn').disabled=false;$('saveBtn').disabled=false;$('resultTag').textContent='آماده';setStatus('تصویر ساخته شد.');}catch(e){$('resultTag').textContent='خطا';setStatus('تولید تصویر انجام نشد: '+e.message,true);}finally{$('generateBtn').disabled=false;}});
 $('downloadBtn').addEventListener('click',async()=>{if(!currentImage)return;try{const r=await fetch(currentImage),b=await r.blob(),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='nova-'+Date.now()+'.png';a.click();URL.revokeObjectURL(u);}catch{window.open(currentImage,'_blank');}});
 function loadGallery(){const g=$('gallery');g.innerHTML='';const items=JSON.parse(localStorage.getItem('nova_gallery')||'[]');if(!items.length){g.innerHTML='<p class="gallery-empty">تصاویر ذخیره‌شده روی همین دستگاه نمایش داده می‌شوند.</p>';return;}items.forEach(src=>{const img=document.createElement('img');img.src=src;img.alt='NOVA AI saved image';g.appendChild(img);});}
