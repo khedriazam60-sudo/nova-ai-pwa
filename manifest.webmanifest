@@ -1,0 +1,6 @@
+{
+"name":"NOVA AI Studio","short_name":"NOVA AI","description":"Personal AI image studio",
+"lang":"fa","dir":"rtl","start_url":"./","scope":"./","display":"standalone",
+"background_color":"#100d1c","theme_color":"#100d1c",
+"icons":[{"src":"./icons/nova.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}]
+}
