@@ -49,19 +49,6 @@
 <button id="generateBtn" class="generate-btn"><span>✦</span> تولید تصویر</button><p id="status" class="status" role="status">برای شروع، توضیحات تصویر را وارد کن.</p>
 <details class="settings"><summary>تنظیم اتصال موتور تصویر</summary><label class="field-label" for="spaceUrl">آدرس Hugging Face Space</label><input id="spaceUrl" type="url" placeholder="https://YOUR-USERNAME-nova-ai.hf.space"><button id="saveSettings" class="secondary-btn">ذخیره آدرس موتور</button><small>برای تولید واقعی تصویر، موتور NOVA AI باید در Hugging Face راه‌اندازی شود.</small></details>
 </div><div class="panel preview-panel"><div class="preview-head"><b>نتیجه تصویر</b><span id="resultTag">آماده</span></div><div id="preview" class="preview"><div class="empty-art"><span>✧</span><b>تصویر تو اینجا ظاهر می‌شود</b><small>یک ایده بنویس و دکمه تولید را بزن</small></div></div><div class="result-actions"><button id="downloadBtn" class="secondary-btn" disabled>دانلود تصویر</button><button id="saveBtn" class="secondary-btn" disabled>ذخیره در گالری</button></div></div></section>
-<section class="engines-section">
-<div class="section-title"><div><span class="eyebrow">CONNECTED HUGGING FACE SPACES</span><h2>موتورهای آماده و متصل</h2></div><span class="video-note">بازشدن مستقیم در سرویس اصلی</span></div>
-<p class="engine-intro">این ابزارها در یک پنل گردآوری شده‌اند. با انتخاب هرکدام، فضای اصلی آن در تب جدید باز می‌شود؛ هر Space صف، سهمیه و شرایط خودش را دارد.</p>
-<div class="engine-grid">
-<a class="engine-card" target="_blank" rel="noopener" href="https://huggingface.co/spaces/hugging-apps/qwen-image-2-1"><span class="engine-kind">TEXT TO IMAGE · ZERO GPU</span><b>Qwen Image 2.1</b><small>تولید تصویر با جزئیات بالا و پیروی دقیق از پرامپت</small><span class="engine-open">بازکردن موتور ↗</span></a>
-<a class="engine-card" target="_blank" rel="noopener" href="https://huggingface.co/spaces/MiniMaxAI/minimax-h3-image"><span class="engine-kind">TEXT + IMAGE EDIT</span><b>MiniMax H3 Image</b><small>تولید تصویر و ویرایش با تصاویر مرجع متعدد</small><span class="engine-open">بازکردن موتور ↗</span></a>
-<a class="engine-card" target="_blank" rel="noopener" href="https://huggingface.co/spaces/akhaliq/Pro-Realism-Edit-Studio"><span class="engine-kind">REALISM IMAGE EDIT</span><b>Pro Realism Edit Studio</b><small>ویرایش یک یا دو تصویر با Qwen Image Edit 2511</small><span class="engine-open">بازکردن موتور ↗</span></a>
-<a class="engine-card" target="_blank" rel="noopener" href="https://huggingface.co/spaces/hugging-apps/bfs-best-face-swap"><span class="engine-kind">FACE / HEAD SWAP</span><b>BFS Best Face Swap</b><small>جابه‌جایی سر با مدل Qwen؛ فقط با رضایت افراد تصویر</small><span class="engine-open">بازکردن موتور ↗</span></a>
-<a class="engine-card" target="_blank" rel="noopener" href="https://huggingface.co/spaces/akhaliq/bfs-best-face-swap-workflow"><span class="engine-kind">VISUAL WORKFLOW</span><b>BFS Workflow Canvas</b><small>گردش‌کار تصویری برای تعویض سر با امکان تنظیم مدل و وضوح</small><span class="engine-open">بازکردن موتور ↗</span></a>
-<a class="engine-card" target="_blank" rel="noopener" href="https://huggingface.co/spaces/Amazon-FAR/Ora"><span class="engine-kind">RESEARCH SPACE</span><b>Amazon Ora</b><small>فضای پژوهشی Ora برای آزمایش و مقایسه</small><span class="engine-open">بازکردن موتور ↗</span></a>
-</div>
-<p class="engine-footnote">نکته: این بخش یک لانچر یکپارچه است، نه API proxy؛ فایل‌ها و تصاویر با کلیک روی لینک به سرویس مربوط منتقل نمی‌شوند. برای اجرای داخل همین پنل، باید API هر موتور جداگانه و با مجوز مناسب پیکربندی شود.</p>
-</section>
 <section class="video-section tool-panel" id="videoStudio">
 <div class="section-title"><div><span class="eyebrow">AI VIDEO STUDIO</span><h2>ساخت ویدئو</h2></div><span class="video-note">موتور جداگانه ZeroGPU</span></div>
 <div class="workspace">
