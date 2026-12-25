@@ -15,3 +15,5 @@
 .tool-panel .section-title{margin-bottom:18px}
 input[type=file]{font-size:12px;padding:11px}
 @media(max-width:720px){.tools-hub{padding:16px}.tool-nav{grid-template-columns:repeat(2,1fr)}.tool-nav-btn:last-child{grid-column:span 2}}
+
+.engine-link{display:block;margin-top:12px;padding:11px 13px;border:1px solid #55416d;border-radius:11px;color:#dfc5ff;text-decoration:none;font-size:12px;text-align:center}.engine-link:hover{background:#392650}
