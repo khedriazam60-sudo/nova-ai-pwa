@@ -13,3 +13,44 @@ $('downloadBtn').addEventListener('click',async()=>{if(!currentImage)return;try{
 function loadGallery(){const g=$('gallery');g.innerHTML='';const items=JSON.parse(localStorage.getItem('nova_gallery')||'[]');if(!items.length){g.innerHTML='<p class="gallery-empty">تصاویر ذخیره‌شده روی همین دستگاه نمایش داده می‌شوند.</p>';return;}items.forEach(src=>{const img=document.createElement('img');img.src=src;img.alt='NOVA AI saved image';g.appendChild(img);});}
 $('saveBtn').addEventListener('click',async()=>{if(!currentImage)return;try{const r=await fetch(currentImage),b=await r.blob(),reader=new FileReader();reader.onload=()=>{const a=JSON.parse(localStorage.getItem('nova_gallery')||'[]');a.unshift(reader.result);localStorage.setItem('nova_gallery',JSON.stringify(a.slice(0,12)));loadGallery();setStatus('تصویر در گالری همین دستگاه ذخیره شد.');};reader.readAsDataURL(b);}catch{setStatus('ذخیره تصویر ناموفق بود. ابتدا آن را دانلود کن.',true);}});
 $('clearGallery').addEventListener('click',()=>{if(confirm('تمام تصاویر ذخیره‌شده از این دستگاه پاک شوند؟')){localStorage.removeItem('nova_gallery');loadGallery();}});loadGallery();
+
+// Video generation: separate Hugging Face ZeroGPU Space using the same Gradio queue API.
+let currentVideo=null;
+$('videoSpaceUrl').value=localStorage.getItem('nova_video_space_url')||'';
+$('saveVideoSettings').addEventListener('click',()=>{
+  const v=$('videoSpaceUrl').value.trim().replace(/\\/+$/,'');
+  if(v&&!/^https:\\/\\/.+\\.hf\\.space$/.test(v)){setVideoStatus('آدرس باید شبیه https://username-nova-video.hf.space باشد.',true);return;}
+  localStorage.setItem('nova_video_space_url',v);setVideoStatus(v?'آدرس موتور ویدئو ذخیره شد.':'آدرس موتور ویدئو پاک شد.');
+});
+function setVideoStatus(m,err=false){$('videoStatus').textContent=m;$('videoStatus').style.color=err?'#fda4af':'';}
+function mediaUrl(x,space){
+  if(!x)return null;
+  if(typeof x==='string')return x.startsWith('http')?x:space+(x.startsWith('/')?x:'/file='+x);
+  if(x.url)return x.url.startsWith('http')?x.url:space+x.url;
+  if(x.path)return space+'/gradio_api/file='+x.path;
+  return null;
+}
+$('generateVideoBtn').addEventListener('click',async()=>{
+  const prompt=$('videoPrompt').value.trim(),space=$('videoSpaceUrl').value.trim().replace(/\\/+$/,'');
+  if(!prompt)return setVideoStatus('ابتدا توضیحات ویدئو را بنویس.',true);
+  if(!space)return setVideoStatus('ابتدا آدرس موتور ویدئو را در تنظیمات وارد کن.',true);
+  $('generateVideoBtn').disabled=true;$('videoTag').textContent='در صف تولید';setVideoStatus('درخواست ویدئو ارسال شد. تولید ویدئو ممکن است چند دقیقه طول بکشد...');
+  try{
+    const s=await fetch(space+'/gradio_api/call/generate_video',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({data:[prompt, Number($('videoDuration').value), -1]})});
+    if(!s.ok)throw Error('Space response '+s.status+'. مطمئن شو موتور عمومی و روشن است.');
+    const j=await s.json();if(!j.event_id)throw Error('درخواست ویدئو پذیرفته نشد.');
+    const r=await fetch(space+'/gradio_api/call/generate_video/'+j.event_id);
+    if(!r.ok)throw Error('دریافت نتیجه با خطا روبه‌رو شد.');
+    const d=parseSSE(await r.text());if(!d)throw Error('ویدئویی از موتور دریافت نشد.');
+    const url=mediaUrl(d[0],space);if(!url)throw Error('فرمت خروجی ویدئو شناخته نشد.');
+    currentVideo=url;$('videoPreview').innerHTML='';
+    const video=document.createElement('video');video.src=url;video.controls=true;video.playsInline=true;$('videoPreview').appendChild(video);
+    $('downloadVideoBtn').disabled=false;$('videoTag').textContent='آماده';setVideoStatus('ویدئو ساخته شد. می‌توانی آن را دانلود کنی.');
+  }catch(e){$('videoTag').textContent='خطا';setVideoStatus('تولید ویدئو انجام نشد: '+e.message,true);}
+  finally{$('generateVideoBtn').disabled=false;}
+});
+$('downloadVideoBtn').addEventListener('click',async()=>{
+  if(!currentVideo)return;
+  try{const r=await fetch(currentVideo),b=await r.blob(),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='nova-video-'+Date.now()+'.mp4';a.click();URL.revokeObjectURL(u);}
+  catch{window.open(currentVideo,'_blank');}
+});
