@@ -93,9 +93,9 @@ $('swapRunBtn')?.addEventListener('click',async()=>{
   const result=await app.predict('/swap_faces',[await handle_file(reference),await handle_file(target)]);
   const output=result.data?.[0];
   const candidates=[];
-  const walk=v=>{if(!v)return;if(Array.isArray(v)){v.forEach(walk);return;}if(typeof v==='string'){if(/^https?:\\/\\//i.test(v)||v.startsWith('/'))candidates.push(v);return;}if(typeof v==='object'){if(v.url)candidates.push(v.url);if(v.path)candidates.push(v.path);if(v.image)walk(v.image);if(v.value)walk(v.value);}};
+  const walk=v=>{if(!v)return;if(Array.isArray(v)){v.forEach(walk);return;}if(typeof v==='string'){if(v.startsWith('http')||v.startsWith('/'))candidates.push(v);return;}if(typeof v==='object'){if(v.url)candidates.push(v.url);if(v.path)candidates.push(v.path);if(v.image)walk(v.image);if(v.value)walk(v.value);}};
   walk(output);
-  const resultUrl=candidates.find(v=>/^https?:\\/\\//i.test(v))||candidates[0];
+  const resultUrl=candidates.find(v=>v.startsWith('http'))||candidates[0];
   if(!resultUrl)throw Error('موتور پاسخ داد اما فایل نتیجه تصویر پیدا نشد.');
   const finalUrl=resultUrl.startsWith('/')?'https://tonyassi-face-swap.hf.space'+resultUrl:resultUrl;
   $('swapPreview').innerHTML='';const img=document.createElement('img');img.src=finalUrl;img.alt='NOVA face swap result';$('swapPreview').appendChild(img);
