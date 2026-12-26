@@ -210,7 +210,7 @@ $('novaRun').addEventListener('click',async()=>{
    const img=$('preview').querySelector('img');if(!img)throw Error($('status').textContent);
    $('novaOutput').replaceChildren(img.cloneNode(true));$('novaDownload').disabled=false;$('novaSave').disabled=false;
   }else if(m==='edit'){
-   $('editImageFile').files=$('novaFileOne').files;$('editPrompt').value=p;$('editStrength').value=$('novaStrength').value;
+   copyFile($('novaFileOne'),$('editImageFile'));$('editPrompt').value=p;$('editStrength').value=$('novaStrength').value;$('editStatus').textContent='تصویر به بخش ویرایش منتقل شد؛ در حال شروع موتور...';
    $('editRunBtn').click();await waitForLegacy('editStatus',()=>!$('editRunBtn').disabled,180000);
    const img=$('editPreview').querySelector('img');if(!img)throw Error($('editStatus').textContent);
    $('novaOutput').replaceChildren(img.cloneNode(true));$('novaDownload').disabled=false;$('novaSave').disabled=false;
