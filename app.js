@@ -85,11 +85,27 @@ $('swapRunBtn')?.addEventListener('click',async()=>{
  if(!reference||!target){$('swapStatus').textContent='هر دو تصویر مرجع و مقصد را انتخاب کن.';return;}
  if(!reference.type.startsWith('image/')||!target.type.startsWith('image/')){$('swapStatus').textContent='فقط فایل تصویری انتخاب کن.';return;}
  if(!confirm('تأیید می‌کنی که اجازه استفاده از هر دو تصویر را داری و افراد حاضر در تصاویر رضایت داده‌اند؟'))return;
- $('swapRunBtn').disabled=true;$('swapStatus').textContent='در حال اتصال به موتور BFS در Hugging Face...';
+ $('swapRunBtn').disabled=true;$('swapStatus').textContent='در حال اتصال به موتور جایگزین CPU در Hugging Face...';
  try{
   const {Client,handle_file}=await import('https://cdn.jsdelivr.net/npm/@gradio/client/+esm');
-  const hfToken=$('hfSwapToken')?.value.trim();
-  const app=await Client.connect('hugging-apps/bfs-best-face-swap',hfToken?{token:hfToken}:{});
+  const app=await Client.connect('tonyassi/face-swap');
+  $('swapStatus').textContent='تصاویر ارسال شد؛ موتور CPU در حال پردازش است. این مرحله ممکن است کمی طول بکشد...';
+  const result=await app.predict('/swap_faces',[await handle_file(reference),await handle_file(target)]);
+  const output=result.data?.[0];
+  const candidates=[];
+  const walk=v=>{if(!v)return;if(Array.isArray(v)){v.forEach(walk);return;}if(typeof v==='string'){if(/^https?:\\/\\//i.test(v)||v.startsWith('/'))candidates.push(v);return;}if(typeof v==='object'){if(v.url)candidates.push(v.url);if(v.path)candidates.push(v.path);if(v.image)walk(v.image);if(v.value)walk(v.value);}};
+  walk(output);
+  const resultUrl=candidates.find(v=>/^https?:\\/\\//i.test(v))||candidates[0];
+  if(!resultUrl)throw Error('موتور پاسخ داد اما فایل نتیجه تصویر پیدا نشد.');
+  const finalUrl=resultUrl.startsWith('/')?'https://tonyassi-face-swap.hf.space'+resultUrl:resultUrl;
+  $('swapPreview').innerHTML='';const img=document.createElement('img');img.src=finalUrl;img.alt='NOVA face swap result';$('swapPreview').appendChild(img);
+  $('preview').innerHTML='';const mainImg=document.createElement('img');mainImg.src=finalUrl;mainImg.alt='NOVA face swap result';$('preview').appendChild(mainImg);
+  currentImage=finalUrl;$('downloadBtn').disabled=false;$('saveBtn').disabled=false;$('resultTag').textContent='تعویض چهره آماده';
+  $('swapStatus').textContent='تعویض چهره انجام شد. نتیجه در پنل تعویض چهره و پنل اصلی نمایش داده شد.';
+  $('preview').scrollIntoView({behavior:'smooth',block:'center'});
+ }catch(e){$('swapStatus').textContent='تعویض چهره انجام نشد: '+(e.message||String(e))+' . اگر Space خوابیده یا شلوغ باشد، بعداً دوباره امتحان کن.';}
+ finally{$('swapRunBtn').disabled=false;}
+});
   $('swapStatus').textContent='تصاویر ارسال شد؛ موتور رایگان در حال پردازش است. ممکن است صف انتظار داشته باشد...';
   const prompt='head_swap: start with <image1> as the base image, keeping its lighting, environment, and background. remove the head from <image1> completely and replace it with the head from <image2>, strictly preserving the hair, eye color, nose structure from <image2>. copy the direction of the eye, head rotation, micro expressions from <image1>, high quality, sharp details';
   const result=await app.predict('/face_swap',[await handle_file(reference),await handle_file(target),'Turbo · Viggle 6-step',1536,6,1,0,true,prompt]);
