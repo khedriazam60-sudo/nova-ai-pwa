@@ -163,8 +163,12 @@ $('saveAllSettings')?.addEventListener('click',()=>{
 
 /* Unified single-panel controller */
 document.body.classList.add('nova-clean');
+const NOVA_POLICY=Object.freeze({budget:'free',routing:'hybrid',image:'cloudflare-workers-ai',edit:'cloudflare-workers-ai',swap:'huggingface-space',video:'huggingface-space'});
+localStorage.setItem('nova_budget_mode',NOVA_POLICY.budget);localStorage.setItem('nova_routing_mode',NOVA_POLICY.routing);
 const modeEl=$('novaMode'),modeFields=()=>{
  const m=modeEl.value;
+ const routeNames={image:'موتور تصویر Workers AI',edit:'موتور ویرایش Workers AI',swap:'موتور تخصصی Face Swap در Hugging Face',video:'موتور ویدئوی Wan در Hugging Face'};
+ $('novaOutputTag').textContent=routeNames[m]||'موتور خودکار';
  $('novaUploadOne').hidden=!(m==='edit'||m==='swap');
  $('novaUploadTwo').hidden=m!=='swap';
  $('novaStyleWrap').hidden=m!=='image';
@@ -182,7 +186,7 @@ $('novaSaveSettings').addEventListener('click',()=>{
  localStorage.setItem('nova_space_url',$('spaceUrl').value);
  localStorage.setItem('nova_edit_api_url',$('editApiUrl').value);
  localStorage.setItem('nova_video_space_url',$('videoSpaceUrl').value);
- $('novaStatus').textContent='آدرس سرویس‌ها ذخیره شد. توکن‌ها برای امنیت ذخیره نمی‌شوند.';
+ $('novaStatus').textContent='تنظیمات Free + Hybrid ذخیره شد. توکن‌ها برای امنیت ذخیره نمی‌شوند.';
 });
 $('novaImageUrl').value=localStorage.getItem('nova_space_url')||NOVA_IMAGE_API;
 $('novaEditUrl').value=localStorage.getItem('nova_edit_api_url')||NOVA_IMAGE_API;
