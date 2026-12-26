@@ -84,7 +84,8 @@ $('editRunBtn')?.addEventListener('click',async()=>{
  const file=$('editImageFile').files[0],prompt=$('editPrompt').value.trim();
  if(!file){$('editStatus').textContent='ابتدا تصویر اصلی را انتخاب کن.';return;}
  if(!prompt){$('editStatus').textContent='توضیح تغییرات را بنویس.';return;}
- const endpoint=trimSlash(($('editApiUrl').value||NOVA_IMAGE_API).trim());
+ const endpoint=trimSlash(($('novaEditUrl')?.value||$('editApiUrl').value||NOVA_IMAGE_API).trim());
+ $('editApiUrl').value=endpoint;
  if(!endpoint.startsWith('https://')){$('editStatus').textContent='آدرس API معتبر نیست.';return;}
  $('editRunBtn').disabled=true;$('editStatus').textContent='در حال ویرایش تصویر با موتور NOVA...';
  try{
@@ -95,9 +96,9 @@ $('editRunBtn')?.addEventListener('click',async()=>{
   const imageBlob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.92));
   if(!imageBlob)throw Error('آماده‌سازی تصویر ناموفق بود.');
   const form=new FormData();form.append('image',imageBlob,'nova-input.jpg');form.append('prompt',prompt);form.append('strength',$('editStrength').value);
-  const response=await fetch(endpoint+'/edit',{method:'POST',body:form});
+  const response=await fetch(endpoint+'/edit',{method:'POST',body:form,mode:'cors',credentials:'omit'});
   if(!response.ok){let msg='HTTP '+response.status;try{const e=await response.json();msg=e.detail||e.error||msg;}catch{}throw Error(msg);}
-  const blob=await response.blob();if(!blob.type.startsWith('image/'))throw Error('خروجی موتور تصویر معتبر نیست.');
+  const blob=await response.blob();if(!blob.type.startsWith('image/')){const detail=await blob.text().catch(()=> '');throw Error('پاسخ موتور تصویر نیست: '+detail.slice(0,240));}
   const resultUrl=URL.createObjectURL(blob);currentImage=resultUrl;
   $('editPreview').innerHTML='';const img=document.createElement('img');img.src=resultUrl;img.alt=prompt;$('editPreview').appendChild(img);
   $('editStatus').textContent='ویرایش انجام شد. تصویر خروجی در همین پنل نمایش داده شد.';
