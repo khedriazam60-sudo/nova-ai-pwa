@@ -37,7 +37,31 @@ $('downloadBtn').addEventListener('click',async()=>{if(!currentImage)return;try{
 function loadGallery(){const g=$('gallery');g.innerHTML='';const items=JSON.parse(localStorage.getItem('nova_gallery')||'[]');if(!items.length){g.innerHTML='<p class="gallery-empty">تصاویر ذخیره‌شده روی همین دستگاه نمایش داده می‌شوند.</p>';return;}items.forEach(src=>{const img=document.createElement('img');img.src=src;img.alt='NOVA AI saved image';g.appendChild(img);});}
 $('saveBtn').addEventListener('click',async()=>{if(!currentImage)return;try{const r=await fetch(currentImage),b=await r.blob(),reader=new FileReader();reader.onload=()=>{const items=JSON.parse(localStorage.getItem('nova_gallery')||'[]');items.unshift(reader.result);localStorage.setItem('nova_gallery',JSON.stringify(items.slice(0,12)));loadGallery();setStatus('تصویر در گالری همین دستگاه ذخیره شد.');};reader.readAsDataURL(b);}catch{setStatus('ذخیره تصویر ناموفق بود. ابتدا آن را دانلود کن.',true);}});
 $('clearGallery').addEventListener('click',()=>{if(confirm('تمام تصاویر ذخیره‌شده از این دستگاه پاک شوند؟')){localStorage.removeItem('nova_gallery');loadGallery();}});loadGallery();
-$('generateVideoBtn').addEventListener('click',async()=>{const prompt=$('videoPrompt').value.trim(),space=trimSlash($('videoSpaceUrl').value.trim());if(!prompt)return setVideoStatus('ابتدا توضیحات ویدئو را بنویس.',true);if(!space)return setVideoStatus('ابتدا آدرس موتور ویدئو را در تنظیمات وارد کن.',true);$('generateVideoBtn').disabled=true;$('videoTag').textContent='در صف تولید';setVideoStatus('درخواست ارسال شد. تولید ویدئو ممکن است چند دقیقه طول بکشد...');try{const data=await callGradio(space,'generate_video',[prompt,Number($('videoDuration').value),-1]),url=mediaUrl(data[0],space);if(!url)throw Error('فرمت خروجی ویدئو شناخته نشد.');currentVideo=url;$('videoPreview').innerHTML='';const video=document.createElement('video');video.src=url;video.controls=true;video.playsInline=true;$('videoPreview').appendChild(video);$('downloadVideoBtn').disabled=false;$('videoTag').textContent='آماده';setVideoStatus('ویدئو ساخته شد.');}catch(e){$('videoTag').textContent='خطا';setVideoStatus('تولید ویدئو انجام نشد: '+e.message,true);}finally{$('generateVideoBtn').disabled=false;}});
+$('generateVideoBtn').addEventListener('click',async()=>{
+ const prompt=$('videoPrompt').value.trim(),space=trimSlash($('videoSpaceUrl').value.trim()),token=$('hfVideoToken')?.value.trim()||'';
+ if(!prompt)return setVideoStatus('ابتدا توضیحات ویدئو را بنویس.',true);
+ if(!space||!space.startsWith('https://'))return setVideoStatus('آدرس Space معتبر نیست.',true);
+ if(!token.startsWith('hf_'))return setVideoStatus('برای این Space توکن Hugging Face لازم است. آن را در تنظیمات ویدئو وارد کن.',true);
+ $('generateVideoBtn').disabled=true;$('videoTag').textContent='در صف تولید';setVideoStatus('در حال اتصال امن به موتور Wan 2.2...');
+ try{
+  const {Client}=await import('https://cdn.jsdelivr.net/npm/@gradio/client/+esm');
+  const spaceName=space.replace(/^https:\/\//,'').replace(/\.hf\.space\/?$/,'').replaceAll('-','/');
+  const client=await Client.connect(spaceName,{token});
+  const api=await client.view_api();
+  const endpoints=api.named_endpoints||{};
+  const apiName=Object.keys(endpoints).find(k=>/generate_video|predict/i.test(k));
+  if(!apiName)throw Error('تابع تولید ویدئو در API این Space پیدا نشد.');
+  const result=await client.predict(apiName,[prompt,null,1280,704,73,25,5,-1]);
+  const raw=result.data?.[0];
+  const file=typeof raw==='string'?raw:(raw?.url||raw?.path||raw?.video?.url||raw?.video?.path);
+  if(!file)throw Error('موتور پاسخ داد اما فایل ویدئو در خروجی پیدا نشد.');
+  const url=file.startsWith('http')?file:space+'/gradio_api/file='+file.replace(/^\//,'');
+  currentVideo=url;$('videoPreview').innerHTML='';
+  const video=document.createElement('video');video.src=url;video.controls=true;video.playsInline=true;$('videoPreview').appendChild(video);
+  $('downloadVideoBtn').disabled=false;$('videoTag').textContent='آماده';setVideoStatus('ویدئو ساخته شد و در پنل نتیجه نمایش داده شد.');
+ }catch(e){$('videoTag').textContent='خطا';setVideoStatus('تولید ویدئو انجام نشد: '+(e.message||String(e)),true);}
+ finally{$('generateVideoBtn').disabled=false;}
+});
 $('downloadVideoBtn').addEventListener('click',async()=>{if(!currentVideo)return;try{const r=await fetch(currentVideo),b=await r.blob(),u=URL.createObjectURL(b),a=document.createElement('a');a.href=u;a.download='nova-video-'+Date.now()+'.mp4';a.click();URL.revokeObjectURL(u);}catch{window.open(currentVideo,'_blank');}});
 
 document.querySelectorAll('.tool-nav-btn').forEach(btn=>btn.addEventListener('click',()=>{
