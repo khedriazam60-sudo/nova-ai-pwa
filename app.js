@@ -160,3 +160,68 @@ $('saveAllSettings')?.addEventListener('click',()=>{
  for(const pair of entries)localStorage.setItem(pair[0],trimSlash($(pair[1])?.value.trim()||''));
  $('diagnosticSummary').textContent='تنظیمات آدرس‌ها روی همین مرورگر ذخیره شد. توکن‌ها عمداً ذخیره نمی‌شوند.';
 });
+
+/* Unified single-panel controller */
+document.body.classList.add('nova-clean');
+const modeEl=$('novaMode'),modeFields=()=>{
+ const m=modeEl.value;
+ $('novaUploadOne').hidden=!(m==='edit'||m==='swap');
+ $('novaUploadTwo').hidden=m!=='swap';
+ $('novaStyleWrap').hidden=m!=='image';
+ $('novaDurationWrap').hidden=m!=='video';
+ $('novaStrengthWrap').hidden=m!=='edit';
+ $('novaFileOne').required=m==='edit'||m==='swap';$('novaFileTwo').required=m==='swap';
+ $('novaPrompt').placeholder=m==='image'?'توصیف تصویری که می‌خواهی بسازم...':m==='edit'?'چه تغییری روی تصویر انجام بدهم؟':m==='swap'?'تعویض چهره با حفظ طبیعی بودن تصویر':'صحنه و حرکت ویدئو را توصیف کن...';
+};
+modeEl.addEventListener('change',modeFields);modeFields();
+function copyFile(from,to){const dt=new DataTransfer();if(from.files[0])dt.items.add(from.files[0]);to.files=dt.files;}
+$('novaSaveSettings').addEventListener('click',()=>{
+ $('spaceUrl').value=$('novaImageUrl').value.trim()||NOVA_IMAGE_API;
+ $('editApiUrl').value=$('novaEditUrl').value.trim()||NOVA_IMAGE_API;
+ $('videoSpaceUrl').value=$('novaVideoUrl').value.trim()||'https://openking-wan2-video-generation.hf.space';
+ localStorage.setItem('nova_space_url',$('spaceUrl').value);
+ localStorage.setItem('nova_edit_api_url',$('editApiUrl').value);
+ localStorage.setItem('nova_video_space_url',$('videoSpaceUrl').value);
+ $('novaStatus').textContent='آدرس سرویس‌ها ذخیره شد. توکن‌ها برای امنیت ذخیره نمی‌شوند.';
+});
+$('novaImageUrl').value=localStorage.getItem('nova_space_url')||NOVA_IMAGE_API;
+$('novaEditUrl').value=localStorage.getItem('nova_edit_api_url')||NOVA_IMAGE_API;
+$('novaVideoUrl').value=localStorage.getItem('nova_video_space_url')||'https://openking-wan2-video-generation.hf.space';
+$('novaDownload').addEventListener('click',()=>{const media=$('novaOutput').querySelector('img,video');if(!media)return;const a=document.createElement('a');a.href=media.currentSrc||media.src;a.download=modeEl.value==='video'?'nova-video.mp4':'nova-image.png';a.target='_blank';a.click();});
+$('novaSave').addEventListener('click',()=>{const img=$('novaOutput').querySelector('img');if(!img)return;const items=JSON.parse(localStorage.getItem('nova_gallery')||'[]');items.unshift(img.src);localStorage.setItem('nova_gallery',JSON.stringify(items.slice(0,12)));$('novaStatus').textContent='تصویر در گالری این دستگاه ذخیره شد.';renderNovaGallery();});
+function renderNovaGallery(){const items=JSON.parse(localStorage.getItem('nova_gallery')||'[]');$('novaGallery').innerHTML=items.length?items.map(src=>'<img src="'+src+'" alt="saved" style="width:76px;height:76px;object-fit:cover;border-radius:9px;margin:5px">').join(''):'<small>هنوز تصویری ذخیره نشده است.</small>';}renderNovaGallery();
+$('novaRun').addEventListener('click',async()=>{
+ const m=modeEl.value,p=$('novaPrompt').value.trim();
+ if(!p){$('novaStatus').textContent='ابتدا توضیحات را بنویس.';return;}
+ if((m==='edit'||m==='swap')&&!$('novaFileOne').files[0]){$('novaStatus').textContent='تصویر ورودی را انتخاب کن.';return;}
+ if(m==='swap'&&!$('novaFileTwo').files[0]){$('novaStatus').textContent='تصویر مقصد را انتخاب کن.';return;}
+ $('novaRun').disabled=true;$('novaStatus').textContent='در حال اجرا...';$('novaOutputTag').textContent='در حال پردازش';
+ try{
+  $('novaOutput').innerHTML='<div class="empty-art"><span>⌛</span><b>در حال پردازش...</b></div>';
+  if(m==='image'){
+   $('prompt').value=p;$('style').value=$('novaStyle').value;$('spaceUrl').value=$('novaImageUrl').value.trim()||NOVA_IMAGE_API;
+   $('generateBtn').click();
+   await waitForLegacy('status',()=>!$('generateBtn').disabled,180000);
+   const img=$('preview').querySelector('img');if(!img)throw Error($('status').textContent);
+   $('novaOutput').replaceChildren(img.cloneNode(true));$('novaDownload').disabled=false;$('novaSave').disabled=false;
+  }else if(m==='edit'){
+   $('editImageFile').files=$('novaFileOne').files;$('editPrompt').value=p;$('editStrength').value=$('novaStrength').value;
+   $('editRunBtn').click();await waitForLegacy('editStatus',()=>!$('editRunBtn').disabled,180000);
+   const img=$('editPreview').querySelector('img');if(!img)throw Error($('editStatus').textContent);
+   $('novaOutput').replaceChildren(img.cloneNode(true));$('novaDownload').disabled=false;$('novaSave').disabled=false;
+  }else if(m==='swap'){
+   copyFile($('novaFileOne'),$('swapSourceFile'));copyFile($('novaFileTwo'),$('swapTargetFile'));$('hfSwapToken').value=$('novaSwapToken').value;
+   $('swapRunBtn').click();await waitForLegacy('swapStatus',()=>!$('swapRunBtn').disabled,240000);
+   const img=$('swapPreview').querySelector('img');if(!img)throw Error($('swapStatus').textContent);
+   $('novaOutput').replaceChildren(img.cloneNode(true));$('novaDownload').disabled=false;$('novaSave').disabled=false;
+  }else{
+   $('videoPrompt').value=p;$('videoDuration').value=$('novaDuration').value;$('hfVideoToken').value=$('novaVideoToken').value;$('videoSpaceUrl').value=$('novaVideoUrl').value.trim()||'https://openking-wan2-video-generation.hf.space';
+   $('generateVideoBtn').click();await waitForLegacy('videoStatus',()=>!$('generateVideoBtn').disabled,600000);
+   const video=$('videoPreview').querySelector('video');if(!video)throw Error($('videoStatus').textContent);
+   $('novaOutput').replaceChildren(video.cloneNode(true));$('novaDownload').disabled=false;$('novaSave').disabled=true;
+  }
+  $('novaOutputTag').textContent='آماده';$('novaStatus').textContent='عملیات با موفقیت انجام شد.';
+ }catch(e){$('novaOutputTag').textContent='خطا';$('novaStatus').textContent=e.message||String(e);}
+ finally{$('novaRun').disabled=false;}
+});
+function waitForLegacy(id,done,limit){return new Promise((resolve,reject)=>{const start=Date.now();const tick=()=>{if(done())return resolve();if(Date.now()-start>limit)return reject(Error('زمان انتظار تمام شد.'));setTimeout(tick,400);};tick();});}
