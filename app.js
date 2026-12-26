@@ -88,7 +88,9 @@ $('swapRunBtn')?.addEventListener('click',async()=>{
  $('swapRunBtn').disabled=true;$('swapStatus').textContent='در حال اتصال به موتور جایگزین CPU در Hugging Face...';
  try{
   const {Client,handle_file}=await import('https://cdn.jsdelivr.net/npm/@gradio/client/+esm');
-  const app=await Client.connect('tonyassi/face-swap');
+  const hfToken=$('hfSwapToken')?.value.trim()||'';
+  if(hfToken&&!hfToken.startsWith('hf_'))throw Error('توکن Hugging Face باید با hf_ شروع شود.');
+  const app=await Client.connect('tonyassi/face-swap',hfToken?{token:hfToken}:{});
   $('swapStatus').textContent='تصاویر ارسال شد؛ موتور CPU در حال پردازش است. این مرحله ممکن است کمی طول بکشد...';
   const result=await app.predict('/swap_faces',[await handle_file(reference),await handle_file(target)]);
   const output=result.data?.[0];
