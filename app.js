@@ -6,7 +6,7 @@ window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferredIns
 $('installBtn').addEventListener('click',async()=>{if(!deferredInstall)return;deferredInstall.prompt();await deferredInstall.userChoice;deferredInstall=null;$('installBtn').hidden=true;});
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 $('spaceUrl').value=localStorage.getItem('nova_space_url')||NOVA_IMAGE_API;
-$('videoSpaceUrl').value=localStorage.getItem('nova_video_space_url')||'';
+$('videoSpaceUrl').value=localStorage.getItem('nova_video_space_url')||'https://openking-wan2-video-generation.hf.space';
 $('editApiUrl').value=localStorage.getItem('nova_edit_api_url')||NOVA_IMAGE_API;
 $('swapApiUrl').value=localStorage.getItem('nova_swap_api_url')||'';
 $('editServiceUrl').value=localStorage.getItem('nova_edit_service_url')||'';
@@ -131,4 +131,32 @@ $('swapRunBtn')?.addEventListener('click',async()=>{
   $('preview').scrollIntoView({behavior:'smooth',block:'center'});
  }catch(e){$('swapStatus').textContent='تعویض چهره انجام نشد: '+(e.message||String(e))+' . اگر Space خوابیده یا شلوغ باشد، بعداً دوباره امتحان کن.';}
  finally{$('swapRunBtn').disabled=false;}
+});
+
+function diagnosticCard(name,status,detail){return '<div class="diagnostic-item"><b>'+name+'</b><span>'+status+'</span><small>'+detail+'</small></div>';}
+async function probe(url,path){
+ if(!url||!/^https:\/\//i.test(url))return {status:'تنظیم نشده',detail:'آدرس معتبر وارد نشده است.'};
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),12000);
+ try{const response=await fetch(trimSlash(url)+path,{method:'GET',cache:'no-store',signal:controller.signal});return response.ok?{status:'پاسخ‌گو',detail:'HTTP '+response.status+'، پاسخ سرویس دریافت شد.'}:{status:'پاسخ خطا',detail:'HTTP '+response.status};}
+ catch(e){return {status:'قابل تأیید نیست',detail:e.name==='AbortError'?'مهلت پاسخ تمام شد.':(e.message||'خطای شبکه یا محدودیت CORS')};}
+ finally{clearTimeout(timer);}
+}
+$('runDiagnostics')?.addEventListener('click',async()=>{
+ const btn=$('runDiagnostics');btn.disabled=true;$('diagnosticSummary').textContent='در حال بررسی چهار موتور و گالری...';
+ const imageUrl=$('spaceUrl').value.trim(),editUrl=$('editApiUrl').value.trim()||NOVA_IMAGE_API,swapUrl='https://tonyassi-face-swap.hf.space',videoUrl=$('videoSpaceUrl').value.trim();
+ const checks=await Promise.all([probe(imageUrl,imageUrl.includes('workers.dev')?'/health':'/config'),probe(editUrl,'/openapi.json'),probe(swapUrl,'/config'),probe(videoUrl,'/config')]);
+ const names=['تولید تصویر','ویرایش تصویر','تعویض چهره','تولید ویدئو'];
+ const cards=checks.map((r,i)=>diagnosticCard(names[i],r.status,r.detail));
+ try{const items=JSON.parse(localStorage.getItem('nova_gallery')||'[]');cards.push(diagnosticCard('گالری محلی','آماده',items.length+' تصویر ذخیره‌شده در این مرورگر'));}
+ catch(e){cards.push(diagnosticCard('گالری محلی','نیازمند بررسی','داده‌های گالری قابل خواندن نیستند.'));}
+ $('diagnosticResults').innerHTML=cards.join('');
+ const ok=checks.filter(x=>x.status==='پاسخ‌گو').length;
+ $('diagnosticSummary').textContent='آزمون اولیه تمام شد: '+ok+' از ۴ سرویس پاسخ HTTP دادند. «قابل تأیید نیست» لزوماً به معنی خاموش بودن سرویس نیست و ممکن است محدودیت CORS باشد.';
+ btn.disabled=false;
+});
+$('saveAllSettings')?.addEventListener('click',()=>{
+ const entries=[['nova_space_url','spaceUrl'],['nova_video_space_url','videoSpaceUrl'],['nova_edit_api_url','editApiUrl'],['nova_swap_api_url','swapApiUrl'],['nova_edit_service_url','editServiceUrl'],['nova_swap_service_url','swapServiceUrl']];
+ for(const pair of entries){const value=$(pair[1])?.value.trim()||'';if(value&&!/^https:\/\//i.test(value)){$('diagnosticSummary').textContent='ذخیره نشد: همه آدرس‌ها باید با https:// شروع شوند.';return;}}
+ for(const pair of entries)localStorage.setItem(pair[0],trimSlash($(pair[1])?.value.trim()||''));
+ $('diagnosticSummary').textContent='تنظیمات آدرس‌ها روی همین مرورگر ذخیره شد. توکن‌ها عمداً ذخیره نمی‌شوند.';
 });
