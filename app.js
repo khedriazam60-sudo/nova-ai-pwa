@@ -7,7 +7,7 @@ $('installBtn').addEventListener('click',async()=>{if(!deferredInstall)return;de
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 $('spaceUrl').value=localStorage.getItem('nova_space_url')||NOVA_IMAGE_API;
 $('videoSpaceUrl').value=localStorage.getItem('nova_video_space_url')||'';
-$('editApiUrl').value=localStorage.getItem('nova_edit_api_url')||'';
+$('editApiUrl').value=localStorage.getItem('nova_edit_api_url')||NOVA_IMAGE_API;
 $('swapApiUrl').value=localStorage.getItem('nova_swap_api_url')||'';
 $('editServiceUrl').value=localStorage.getItem('nova_edit_service_url')||'';
 $('swapServiceUrl').value=localStorage.getItem('nova_swap_service_url')||'';
@@ -56,9 +56,29 @@ function previewLocalFile(inputId,previewId){
 }
 previewLocalFile('editImageFile','editPreview');
 previewLocalFile('swapSourceFile','swapPreview');
-$('editRunBtn')?.addEventListener('click',()=>{
- const f=$('editImageFile').files[0],p=$('editPrompt').value.trim();
- $('editStatus').textContent=!f?'ابتدا تصویر اصلی را انتخاب کن.':!p?'توضیح تغییرات را بنویس.':'ورودی‌ها آماده‌اند؛ هنوز موتور ویرایش به سرور NOVA متصل نشده و پردازش شروع نشده است.';
+$('editRunBtn')?.addEventListener('click',async()=>{
+ const file=$('editImageFile').files[0],prompt=$('editPrompt').value.trim();
+ if(!file){$('editStatus').textContent='ابتدا تصویر اصلی را انتخاب کن.';return;}
+ if(!prompt){$('editStatus').textContent='توضیح تغییرات را بنویس.';return;}
+ const endpoint=trimSlash(($('editApiUrl').value||NOVA_IMAGE_API).trim());
+ if(!endpoint.startsWith('https://')){$('editStatus').textContent='آدرس API معتبر نیست.';return;}
+ $('editRunBtn').disabled=true;$('editStatus').textContent='در حال ویرایش تصویر با موتور NOVA...';
+ try{
+  const bitmap=await createImageBitmap(file);
+  const scale=Math.min(1,512/Math.max(bitmap.width,bitmap.height));
+  const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+  canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();
+  const imageBlob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+  if(!imageBlob)throw Error('آماده‌سازی تصویر ناموفق بود.');
+  const form=new FormData();form.append('image',imageBlob,'nova-input.png');form.append('prompt',prompt);form.append('strength',$('editStrength').value);
+  const response=await fetch(endpoint+'/edit',{method:'POST',body:form});
+  if(!response.ok){let msg='HTTP '+response.status;try{const e=await response.json();msg=e.detail||e.error||msg;}catch{}throw Error(msg);}
+  const blob=await response.blob();if(!blob.type.startsWith('image/'))throw Error('خروجی موتور تصویر معتبر نیست.');
+  const resultUrl=URL.createObjectURL(blob);currentImage=resultUrl;
+  $('editPreview').innerHTML='';const img=document.createElement('img');img.src=resultUrl;img.alt=prompt;$('editPreview').appendChild(img);
+  $('editStatus').textContent='ویرایش انجام شد. تصویر خروجی در همین پنل نمایش داده شد.';
+ }catch(e){$('editStatus').textContent='ویرایش انجام نشد: '+e.message;}
+ finally{$('editRunBtn').disabled=false;}
 });
 $('swapRunBtn')?.addEventListener('click',()=>{
  const a=$('swapSourceFile').files[0],b=$('swapTargetFile').files[0];
