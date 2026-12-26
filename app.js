@@ -88,7 +88,8 @@ $('swapRunBtn')?.addEventListener('click',async()=>{
  $('swapRunBtn').disabled=true;$('swapStatus').textContent='در حال اتصال به موتور BFS در Hugging Face...';
  try{
   const {Client,handle_file}=await import('https://cdn.jsdelivr.net/npm/@gradio/client/+esm');
-  const app=await Client.connect('hugging-apps/bfs-best-face-swap');
+  const hfToken=$('hfSwapToken')?.value.trim();
+  const app=await Client.connect('hugging-apps/bfs-best-face-swap',hfToken?{token:hfToken}:{});
   $('swapStatus').textContent='تصاویر ارسال شد؛ موتور رایگان در حال پردازش است. ممکن است صف انتظار داشته باشد...';
   const prompt='head_swap: start with <image1> as the base image, keeping its lighting, environment, and background. remove the head from <image1> completely and replace it with the head from <image2>, strictly preserving the hair, eye color, nose structure from <image2>. copy the direction of the eye, head rotation, micro expressions from <image1>, high quality, sharp details';
   const result=await app.predict('/face_swap',[await handle_file(reference),await handle_file(target),'Turbo · Viggle 6-step',1536,6,1,0,true,prompt]);
