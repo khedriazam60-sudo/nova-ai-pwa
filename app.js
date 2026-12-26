@@ -108,24 +108,3 @@ $('swapRunBtn')?.addEventListener('click',async()=>{
  }catch(e){$('swapStatus').textContent='تعویض چهره انجام نشد: '+(e.message||String(e))+' . اگر Space خوابیده یا شلوغ باشد، بعداً دوباره امتحان کن.';}
  finally{$('swapRunBtn').disabled=false;}
 });
-  $('swapStatus').textContent='تصاویر ارسال شد؛ موتور رایگان در حال پردازش است. ممکن است صف انتظار داشته باشد...';
-  const prompt='head_swap: start with <image1> as the base image, keeping its lighting, environment, and background. remove the head from <image1> completely and replace it with the head from <image2>, strictly preserving the hair, eye color, nose structure from <image2>. copy the direction of the eye, head rotation, micro expressions from <image1>, high quality, sharp details';
-  const result=await app.predict('/face_swap',[await handle_file(reference),await handle_file(target),'Turbo · Viggle 6-step',1536,6,1,0,true,prompt]);
-  const output=result.data?.[0];
-  // BFS returns [original target image, swapped result], then the seed.
-  const swapped=Array.isArray(output)?output[1]:null;
-  if(!swapped)throw Error('موتور فقط تصویر اولیه را برگرداند و تصویر تعویض‌شده در پاسخ وجود ندارد.');
-  const candidates=[];
-  const walk=v=>{if(!v)return;if(Array.isArray(v)){v.forEach(walk);return;}if(typeof v==='string'){if(/^https?:\\/\\//i.test(v)||v.startsWith('/'))candidates.push(v);return;}if(typeof v==='object'){if(v.url)candidates.push(v.url);else if(v.path)candidates.push(v.path);if(v.image)walk(v.image);if(v.images)walk(v.images);if(v.value)walk(v.value);}};
-  walk(swapped);
-  const resultUrl=candidates.find(v=>/\\.(png|jpe?g|webp)(\\?|$)/i.test(v))||candidates[0];
-  if(!resultUrl)throw Error('آدرس تصویر تعویض‌شده در خروجی موتور پیدا نشد.');
-  const finalUrl=resultUrl.startsWith('/')?'https://hugging-apps-bfs-best-face-swap.hf.space'+resultUrl:resultUrl;
-  $('swapPreview').innerHTML='';const img=document.createElement('img');img.src=finalUrl;img.alt='NOVA face swap result';$('swapPreview').appendChild(img);
-  $('preview').innerHTML='';const mainImg=document.createElement('img');mainImg.src=finalUrl;mainImg.alt='NOVA face swap result';$('preview').appendChild(mainImg);
-  currentImage=finalUrl;$('downloadBtn').disabled=false;$('saveBtn').disabled=false;$('resultTag').textContent='تعویض چهره آماده';
-  $('swapStatus').textContent='تعویض چهره انجام شد. نتیجه هم در پنل تعویض چهره و هم در پنل اصلی نتیجه تصویر نمایش داده شد.';
-  $('preview').scrollIntoView({behavior:'smooth',block:'center'});
- }catch(e){$('swapStatus').textContent='تعویض چهره انجام نشد: '+(e.message||String(e));}
- finally{$('swapRunBtn').disabled=false;}
-});
