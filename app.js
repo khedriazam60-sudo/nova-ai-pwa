@@ -89,12 +89,12 @@ $('editRunBtn')?.addEventListener('click',async()=>{
  $('editRunBtn').disabled=true;$('editStatus').textContent='در حال ویرایش تصویر با موتور NOVA...';
  try{
   const bitmap=await createImageBitmap(file);
-  const scale=Math.min(1,512/Math.max(bitmap.width,bitmap.height));
+  const scale=Math.min(1,448/Math.max(bitmap.width,bitmap.height));
   const canvas=document.createElement('canvas');canvas.width=Math.max(1,Math.round(bitmap.width*scale));canvas.height=Math.max(1,Math.round(bitmap.height*scale));
   canvas.getContext('2d').drawImage(bitmap,0,0,canvas.width,canvas.height);bitmap.close();
-  const imageBlob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+  const imageBlob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.92));
   if(!imageBlob)throw Error('آماده‌سازی تصویر ناموفق بود.');
-  const form=new FormData();form.append('image',imageBlob,'nova-input.png');form.append('prompt',prompt);form.append('strength',$('editStrength').value);
+  const form=new FormData();form.append('image',imageBlob,'nova-input.jpg');form.append('prompt',prompt);form.append('strength',$('editStrength').value);
   const response=await fetch(endpoint+'/edit',{method:'POST',body:form});
   if(!response.ok){let msg='HTTP '+response.status;try{const e=await response.json();msg=e.detail||e.error||msg;}catch{}throw Error(msg);}
   const blob=await response.blob();if(!blob.type.startsWith('image/'))throw Error('خروجی موتور تصویر معتبر نیست.');
