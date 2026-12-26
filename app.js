@@ -96,7 +96,8 @@ $('editRunBtn')?.addEventListener('click',async()=>{
   const imageBlob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',0.92));
   if(!imageBlob)throw Error('آماده‌سازی تصویر ناموفق بود.');
   const form=new FormData();form.append('image',imageBlob,'nova-input.jpg');form.append('prompt',prompt);form.append('strength',$('editStrength').value);
-  const probeResponse=await fetch(endpoint+'/debug-edit',{method:'POST',body:form,mode:'cors',credentials:'omit'});if(!probeResponse.ok){const probeText=await probeResponse.text();throw Error('آزمون ارسال تصویر ناموفق بود (HTTP '+probeResponse.status+'): '+probeText.slice(0,240));}const probeData=await probeResponse.json();if(!probeData.ok)throw Error('فایل به موتور نرسید: '+(probeData.detail||probeData.stage||'خطای نامشخص'));$('editStatus').textContent='تصویر به موتور رسید؛ در حال اجرای هوش مصنوعی...';\n  const response=await fetch(endpoint+'/edit',{method:'POST',body:form,mode:'cors',credentials:'omit'});
+  const probeResponse=await fetch(endpoint+'/debug-edit',{method:'POST',body:form,mode:'cors',credentials:'omit'});if(!probeResponse.ok){const probeText=await probeResponse.text();throw Error('آزمون ارسال تصویر ناموفق بود (HTTP '+probeResponse.status+'): '+probeText.slice(0,240));}const probeData=await probeResponse.json();if(!probeData.ok)throw Error('فایل به موتور نرسید: '+(probeData.detail||probeData.stage||'خطای نامشخص'));$('editStatus').textContent='تصویر به موتور رسید؛ در حال اجرای هوش مصنوعی...';
+  const response=await fetch(endpoint+'/edit',{method:'POST',body:form,mode:'cors',credentials:'omit'});
   if(!response.ok){let msg='HTTP '+response.status;try{const e=await response.json();msg=e.detail||e.error||msg;}catch{}throw Error(msg);}
   const blob=await response.blob();if(!blob.type.startsWith('image/')){const detail=await blob.text().catch(()=> '');throw Error('پاسخ موتور تصویر نیست: '+detail.slice(0,240));}
   const resultUrl=URL.createObjectURL(blob);currentImage=resultUrl;
