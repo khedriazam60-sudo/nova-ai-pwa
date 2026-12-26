@@ -98,8 +98,9 @@ $('swapRunBtn')?.addEventListener('click',async()=>{
   walk(output);
   const resultUrl=candidates.find(v=>/\.(png|jpe?g|webp)(\?|$)/i.test(v))||candidates[candidates.length-1];
   if(!resultUrl)throw Error('موتور پاسخ داد اما آدرس تصویر خروجی پیدا نشد.');
-  $('swapPreview').innerHTML='';const img=document.createElement('img');img.src=resultUrl;img.alt='NOVA face swap result';$('swapPreview').appendChild(img);
-  currentImage=resultUrl;$('swapStatus').textContent='تعویض چهره انجام شد. نتیجه در پنل نمایش داده شد.';
+  const finalUrl=resultUrl.startsWith('/')?'https://hugging-apps-bfs-best-face-swap.hf.space'+resultUrl:resultUrl;
+  $('swapPreview').innerHTML='';const img=document.createElement('img');img.src=finalUrl;img.alt='NOVA face swap result';$('swapPreview').appendChild(img);
+  currentImage=finalUrl;$('swapStatus').textContent='تعویض چهره انجام شد. نتیجه در پنل نمایش داده شد.';
  }catch(e){$('swapStatus').textContent='تعویض چهره انجام نشد: '+(e.message||String(e));}
  finally{$('swapRunBtn').disabled=false;}
 });
