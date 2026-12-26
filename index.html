@@ -7,7 +7,7 @@
 <body><div class="shell">
 <header class="topbar"><a class="brand" href="./"><span class="brand-mark">✦</span><span><b>NOVA</b><small>AI IMAGE STUDIO</small></span></a><button id="installBtn" class="install-btn" hidden>نصب روی گوشی</button></header>
 <main><section class="nova-single panel" id="novaSingle">
- <div class="single-head"><div><span class="eyebrow">NOVA AI STUDIO</span><h2>همه‌چیز در یک پنل</h2><p>نوع کار را انتخاب کن، توضیحت را بنویس و اجرا کن.</p></div><span class="video-note">Workspace</span></div>
+ <div class="single-head"><div><span class="eyebrow">NOVA AI STUDIO</span><h2>همه‌چیز در یک پنل</h2><p>یک فضای ساده برای تصویر، ویرایش، چهره و ویدئو.</p><div class="nova-routing"><span>بودجه: رایگان</span><span>مسیریابی: ترکیبی و خودکار</span></div></div><span class="video-note">رایگان · هوشمند</span></div>
  <label class="field-label" for="novaMode">چه کاری انجام بدهم؟</label>
  <select id="novaMode"><option value="image">🎨 تولید تصویر</option><option value="edit">✨ ویرایش تصویر</option><option value="swap">🔄 تعویض چهره</option><option value="video">🎬 تولید ویدئو</option></select>
  <label class="field-label" for="novaPrompt" style="margin-top:16px">توضیحات</label>
@@ -19,11 +19,11 @@
   <div id="novaDurationWrap" hidden><label class="field-label" for="novaDuration">مدت ویدئو</label><select id="novaDuration"><option value="3">۳ ثانیه</option><option value="5">۵ ثانیه</option><option value="8">۸ ثانیه</option></select></div>
   <div id="novaStrengthWrap" hidden><label class="field-label" for="novaStrength">شدت ویرایش</label><select id="novaStrength"><option value="subtle">ملایم</option><option value="balanced" selected>متعادل</option><option value="strong">زیاد</option></select></div>
  </div>
- <details class="settings"><summary>تنظیمات پیشرفته و اتصال سرویس‌ها</summary>
-  <label class="field-label" for="novaImageUrl">موتور تولید تصویر</label><input id="novaImageUrl" type="url" placeholder="آدرس API یا Space">
+ <details class="settings"><summary>تنظیمات موتورهای هوش مصنوعی</summary><div class="routing-note"><b>حالت فعال: Free + Hybrid</b><small>برای هر کار از موتور تخصصی همان قابلیت استفاده می‌شود. در صورت نبود سهمیه رایگان یا نیاز به توکن، NOVA هزینه‌ای را خودکار فعال نمی‌کند.</small></div>
+  <label class="field-label" for="novaImageUrl">موتور تصویر و ویرایش (Workers AI)</label><input id="novaImageUrl" type="url" placeholder="آدرس API یا Space">
   <label class="field-label" for="novaEditUrl">موتور ویرایش تصویر</label><input id="novaEditUrl" type="url" placeholder="آدرس API">
-  <label class="field-label" for="novaSwapToken">توکن Hugging Face برای تعویض چهره</label><input id="novaSwapToken" type="password" placeholder="hf_...">
-  <label class="field-label" for="novaVideoUrl">موتور تولید ویدئو</label><input id="novaVideoUrl" type="url" placeholder="https://...hf.space">
+  <label class="field-label" for="novaSwapToken">توکن Hugging Face برای تعویض چهره (در صورت نیاز)</label><input id="novaSwapToken" type="password" placeholder="hf_...">
+  <label class="field-label" for="novaVideoUrl">موتور تخصصی ویدئو (Hugging Face Space)</label><input id="novaVideoUrl" type="url" placeholder="https://...hf.space">
   <label class="field-label" for="novaVideoToken">توکن Hugging Face برای ویدئو</label><input id="novaVideoToken" type="password" placeholder="hf_...">
   <button id="novaSaveSettings" class="secondary-btn" type="button">ذخیره تنظیمات</button>
  </details>
@@ -97,4 +97,4 @@
   <a href="https://huggingface.co/spaces/akhaliq/bfs-best-face-swap-workflow" target="_blank" rel="noopener noreferrer"><b>🔧 BFS Workflow Canvas</b><span>گردش‌کار تعویض چهره</span></a>
   <a href="https://wan.video/" target="_blank" rel="noopener noreferrer"><b>🎬 Wan 2.2 14B Fast</b><span>تولید ویدئو</span></a>
  </div>
-</section><footer>NOVA AI <span>•</span> فضای شخصی خلق تصویر</footer></div><script src="./app.js?v=26"></script></body></html>
+</section><footer>NOVA AI <span>•</span> فضای شخصی خلق تصویر</footer></div><script src="./app.js?v=27"></script></body></html>
