@@ -32,3 +32,5 @@ input[type=file]{font-size:12px;padding:11px}
 body.nova-clean .hero,body.nova-clean .tools-hub,body.nova-clean #editStudio,body.nova-clean #swapStudio,body.nova-clean #imageStudio,body.nova-clean #videoStudio,body.nova-clean #galleryStudio,body.nova-clean #serviceDirectory,body.nova-clean #novaControlCenter{display:none!important}
 body.nova-clean footer{padding-top:18px}
 @media(max-width:600px){.single-head h2{font-size:21px}.single-options{grid-template-columns:1fr}.single-output .preview{min-height:230px}}
+
+.nova-routing{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}.nova-routing span{font-size:11px;color:#d9c5ff;background:rgba(151,93,255,.12);border:1px solid rgba(176,132,255,.2);padding:6px 10px;border-radius:20px}.routing-note{display:grid;gap:5px;margin:12px 0;padding:12px;border:1px solid rgba(176,132,255,.2);border-radius:12px;background:rgba(151,93,255,.08)}.routing-note b{font-size:12px;color:#e4d4ff}.routing-note small{font-size:11px;line-height:1.8;color:var(--muted)}
