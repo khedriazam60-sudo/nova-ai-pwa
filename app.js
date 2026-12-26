@@ -45,7 +45,7 @@ $('generateVideoBtn').addEventListener('click',async()=>{
  $('generateVideoBtn').disabled=true;$('videoTag').textContent='در صف تولید';setVideoStatus('در حال اتصال امن به موتور Wan 2.2...');
  try{
   const {Client}=await import('https://cdn.jsdelivr.net/npm/@gradio/client/+esm');
-  const spaceName=space.replace(/^https:\/\//,'').replace(/\.hf\.space\/?$/,'').replaceAll('-','/');
+  const spaceName=space.includes('openking-wan2-video-generation')?'OpenKing/wan2-video-generation':space.replace(/^https:\/\//,'').replace(/\.hf\.space\/?$/,'');
   const client=await Client.connect(spaceName,{token});
   const api=await client.view_api();
   const endpoints=api.named_endpoints||{};
