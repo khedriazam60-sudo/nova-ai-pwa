@@ -1,0 +1,51 @@
+import os, time
+from collections import defaultdict, deque
+from fastapi import FastAPI, Header, HTTPException, Request
+from fastapi.middleware.cors import CORSMiddleware
+from pydantic import BaseModel, Field
+import httpx
+
+API="https://aihorde.net/api/v2"
+KEY=os.getenv("NOVA_GATEWAY_KEY","")
+app=FastAPI(title="NOVA AI Horde Gateway",version="1.0.0")
+app.add_middleware(CORSMiddleware,allow_origins=["https://nova-studio.khedriazam60.workers.dev"],allow_methods=["GET","POST"],allow_headers=["Authorization","Content-Type"])
+hits=defaultdict(deque)
+def auth(authorization):
+    if not KEY or authorization != "Bearer "+KEY: raise HTTPException(401,"Gateway authorization failed")
+def throttle(ip):
+    now=time.time(); q=hits[ip]
+    while q and now-q[0]>60:q.popleft()
+    if len(q)>=12: raise HTTPException(429,"Gateway rate limit: 12 requests/minute")
+    q.append(now)
+class Job(BaseModel):
+    prompt:str=Field(min_length=1,max_length=1800)
+    width:int=Field(default=640,ge=256,le=1024)
+    height:int=Field(default=640,ge=256,le=1024)
+    model:str|None=None
+@app.get("/health")
+async def health(): return {"ok":True,"service":"nova-ai-horde-gateway","provider":"aihorde"}
+@app.post("/v2/generate")
+async def generate(job:Job,request:Request,authorization:str|None=Header(default=None)):
+    auth(authorization); throttle(request.client.host if request.client else "unknown")
+    payload={"prompt":job.prompt,"params":{"width":job.width,"height":job.height,"steps":25,"n":1,"sampler_name":"k_euler","cfg_scale":7},"nsfw":False,"censor_nsfw":True,"models":[job.model] if job.model else []}
+    headers={"apikey":"0000000000","Client-Agent":"NOVA-Studio:1.0"}
+    async with httpx.AsyncClient(timeout=25) as client:
+        try:
+            r=await client.post(API+"/generate/async",json=payload,headers=headers)
+            if r.status_code>=400: raise HTTPException(r.status_code,"AI Horde: "+r.text[:500])
+            return r.json()
+        except httpx.TimeoutException: raise HTTPException(504,"AI Horde submit timeout")
+@app.get("/v2/status/{job_id}")
+async def status(job_id:str,authorization:str|None=Header(default=None)):
+    auth(authorization)
+    headers={"apikey":"0000000000","Client-Agent":"NOVA-Studio:1.0"}
+    async with httpx.AsyncClient(timeout=20) as client:
+        try:
+            s=await client.get(API+"/generate/status/"+job_id,headers=headers)
+            if s.status_code>=400: raise HTTPException(s.status_code,"AI Horde status: "+s.text[:400])
+            data=s.json()
+            if data.get("done") and data.get("generations"):
+                g=data["generations"][0]
+                data["image_url"]=g.get("img")
+            return data
+        except httpx.TimeoutException: raise HTTPException(504,"AI Horde status timeout")
