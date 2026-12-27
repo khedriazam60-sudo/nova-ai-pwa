@@ -40,11 +40,13 @@ async def generate(job:Job,request:Request):
 async def status(job_id:str,request:Request):
     throttle(request.client.host if request.client else "unknown",30)
     cached=status_cache.get(job_id)
-    if cached and time.time()-cached[0]<8: return cached[1]
+    if cached and time.time()-cached[0]<15: return cached[1]
     headers={"apikey":"0000000000","Client-Agent":"NOVA-Studio:1.0"}
     async with httpx.AsyncClient(timeout=20) as client:
         try:
             s=await client.get(API+"/generate/status/"+job_id,headers=headers)
+            if s.status_code==429: raise HTTPException(429,"AI Horde rate limit; retry after 15 seconds")
+            if s.status_code>=500: raise HTTPException(503,"AI Horde temporarily unavailable; retry after 15 seconds")
             if s.status_code>=400: raise HTTPException(s.status_code,"AI Horde status: "+s.text[:400])
             data=s.json()
             if data.get("done") and data.get("generations"):
