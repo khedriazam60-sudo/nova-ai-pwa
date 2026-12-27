@@ -9,6 +9,7 @@ API="https://aihorde.net/api/v2"
 app=FastAPI(title="NOVA AI Horde Gateway",version="1.0.0")
 app.add_middleware(CORSMiddleware,allow_origins=["https://nova-studio.khedriazam60.workers.dev"],allow_methods=["GET","POST"],allow_headers=["Authorization","Content-Type"])
 hits=defaultdict(deque)
+status_cache={}
 def throttle(ip,limit=120):
     now=time.time(); q=hits[ip]
     while q and now-q[0]>60:q.popleft()
@@ -37,7 +38,9 @@ async def generate(job:Job,request:Request):
         except httpx.TimeoutException: raise HTTPException(504,"AI Horde submit timeout")
 @app.get("/v2/status/{job_id}")
 async def status(job_id:str,request:Request):
-    throttle(request.client.host if request.client else "unknown",180)
+    throttle(request.client.host if request.client else "unknown",30)
+    cached=status_cache.get(job_id)
+    if cached and time.time()-cached[0]<8: return cached[1]
     headers={"apikey":"0000000000","Client-Agent":"NOVA-Studio:1.0"}
     async with httpx.AsyncClient(timeout=20) as client:
         try:
@@ -47,5 +50,9 @@ async def status(job_id:str,request:Request):
             if data.get("done") and data.get("generations"):
                 g=data["generations"][0]
                 data["image_url"]=g.get("img")
+            status_cache[job_id]=(time.time(),data)
+            if len(status_cache)>500:
+                for k,v in list(status_cache.items()):
+                    if time.time()-v[0]>60: status_cache.pop(k,None)
             return data
         except httpx.TimeoutException: raise HTTPException(504,"AI Horde status timeout")
