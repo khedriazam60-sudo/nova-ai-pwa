@@ -16,7 +16,7 @@ def throttle(ip,limit=120):
     if len(q)>=limit: raise HTTPException(429,"Gateway rate limit exceeded")
     q.append(now)
 class Job(BaseModel):
-    prompt:str=Field(min_length=1,max_length=1800)
+    prompt:str=Field(min_length=1,max_length=6000)
     width:int=Field(default=640,ge=256,le=1024)
     height:int=Field(default=640,ge=256,le=1024)
     model:str|None=None
