@@ -9,10 +9,10 @@ API="https://aihorde.net/api/v2"
 app=FastAPI(title="NOVA AI Horde Gateway",version="1.0.0")
 app.add_middleware(CORSMiddleware,allow_origins=["https://nova-studio.khedriazam60.workers.dev"],allow_methods=["GET","POST"],allow_headers=["Authorization","Content-Type"])
 hits=defaultdict(deque)
-def throttle(ip):
+def throttle(ip,limit=120):
     now=time.time(); q=hits[ip]
     while q and now-q[0]>60:q.popleft()
-    if len(q)>=12: raise HTTPException(429,"Gateway rate limit: 12 requests/minute")
+    if len(q)>=limit: raise HTTPException(429,"Gateway rate limit exceeded")
     q.append(now)
 class Job(BaseModel):
     prompt:str=Field(min_length=1,max_length=1800)
@@ -23,7 +23,7 @@ class Job(BaseModel):
 async def health(): return {"ok":True,"service":"nova-ai-horde-gateway","provider":"aihorde"}
 @app.post("/v2/generate")
 async def generate(job:Job,request:Request):
-    throttle(request.client.host if request.client else "unknown")
+    throttle(request.client.host if request.client else "unknown",12)
     payload={"prompt":job.prompt,"params":{"width":job.width,"height":job.height,"steps":25,"n":1,"sampler_name":"k_euler","cfg_scale":7},"nsfw":False,"censor_nsfw":True,"models":[job.model] if job.model else []}
     headers={"apikey":"0000000000","Client-Agent":"NOVA-Studio:1.0"}
     async with httpx.AsyncClient(timeout=25) as client:
@@ -34,7 +34,7 @@ async def generate(job:Job,request:Request):
         except httpx.TimeoutException: raise HTTPException(504,"AI Horde submit timeout")
 @app.get("/v2/status/{job_id}")
 async def status(job_id:str,request:Request):
-    throttle(request.client.host if request.client else "unknown")
+    throttle(request.client.host if request.client else "unknown",180)
     headers={"apikey":"0000000000","Client-Agent":"NOVA-Studio:1.0"}
     async with httpx.AsyncClient(timeout=20) as client:
         try:
