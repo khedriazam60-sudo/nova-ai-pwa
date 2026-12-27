@@ -19,12 +19,15 @@ class Job(BaseModel):
     width:int=Field(default=640,ge=256,le=1024)
     height:int=Field(default=640,ge=256,le=1024)
     model:str|None=None
+    source_image:str|None=None
+    source_processing:str="img2img"
+    denoising_strength:float=Field(default=0.65,ge=0.1,le=0.95)
 @app.get("/health")
 async def health(): return {"ok":True,"service":"nova-ai-horde-gateway","provider":"aihorde"}
 @app.post("/v2/generate")
 async def generate(job:Job,request:Request):
     throttle(request.client.host if request.client else "unknown",12)
-    payload={"prompt":job.prompt,"params":{"width":job.width,"height":job.height,"steps":25,"n":1,"sampler_name":"k_euler","cfg_scale":7},"nsfw":False,"censor_nsfw":True,"models":[job.model] if job.model else []}
+    payload={"prompt":job.prompt,"params":{"width":job.width,"height":job.height,"steps":25,"n":1,"sampler_name":"k_euler","cfg_scale":7,**({"source_image":job.source_image,"source_processing":job.source_processing,"denoising_strength":job.denoising_strength} if job.source_image else {})},"nsfw":False,"censor_nsfw":True,"models":[job.model] if job.model else []}
     headers={"apikey":"0000000000","Client-Agent":"NOVA-Studio:1.0"}
     async with httpx.AsyncClient(timeout=25) as client:
         try:
